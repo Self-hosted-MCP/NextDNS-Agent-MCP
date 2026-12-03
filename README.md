@@ -16,6 +16,7 @@
 <a href="https://github.com/Self-hosted-MCP/NextDNS-Agent-MCP/actions/workflows/tests.yml"><img src="https://github.com/Self-hosted-MCP/NextDNS-Agent-MCP/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
 <a href="https://github.com/Self-hosted-MCP/NextDNS-Agent-MCP/releases/latest"><img src="https://img.shields.io/github/v/release/Self-hosted-MCP/NextDNS-Agent-MCP" alt="Latest release"></a>
 <a href="https://github.com/Self-hosted-MCP/NextDNS-Agent-MCP/commits/main"><img src="https://img.shields.io/github/last-commit/Self-hosted-MCP/NextDNS-Agent-MCP" alt="Last commit"></a>
+<a href="https://glama.ai/mcp/servers/Self-hosted-MCP/NextDNS-Agent-MCP"><img src="https://glama.ai/mcp/servers/Self-hosted-MCP/NextDNS-Agent-MCP/badges/score.svg" alt="Self-hosted-MCP/NextDNS-Agent-MCP MCP server"></a>
 </p>
 
 <p align="center"><b>Free and open source under the Apache License 2.0.</b> Use it, fork it and change it, also in your own products, and keep the credit. See <a href="#credits">Credits</a>.</p>

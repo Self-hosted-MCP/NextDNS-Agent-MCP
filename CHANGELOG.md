@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Security: the sign-ins you asked to remember on the settings page are stored in a safer way.
+- After this update, sign in to the settings page once more if your passphrase is set as `LOGIN_PASSPHRASE`. With `LOGIN_HASH` (from `set-passphrase`) you stay signed in. Connected AI apps stay connected, and your passphrase stays the same.
+
 ## 0.8.5 (2026-10-23)
 
 - Releases now come with a signature file next to the Claude Desktop extension (`nextdns-agent-mcp.mcpb.sigstore.json`), so you can check the download is the one this project built. How: [docs/updates.md](docs/updates.md#check-a-downloads-signature).

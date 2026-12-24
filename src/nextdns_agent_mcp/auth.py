@@ -260,12 +260,18 @@ class Sessions:
     SHORT = 12 * 3600
     REMEMBER = 90 * 24 * 3600
 
-    def __init__(self, path: Path, mark):
-        """mark() changes when the passphrase changes, which signs everyone out."""
+    def __init__(self, path: Path, mark, mark_ok):
+        """mark() is kept with each sign-in; mark_ok(mark) stops being true when the passphrase changes, which signs
+        everyone out."""
         self.path = path
         self.mark = mark
+        self.mark_ok = mark_ok
         self.lock = threading.Lock()
-        self.items: dict[str, dict] = {k: v for k, v in read_json(path, {}).items() if v.get("expires", 0) > time.time()}
+        saved = read_json(path, {})
+        self.items: dict[str, dict] = {k: v for k, v in saved.items()
+                                       if v.get("expires", 0) > time.time() and mark_ok(v.get("pp", ""))}
+        if len(self.items) < len(saved):   # sign-ins that no longer work don't stay in the file
+            self._save()
 
     def _save(self) -> None:
         private_write(self.path, json.dumps({k: v for k, v in self.items.items() if v.get("remember")}))
@@ -284,7 +290,7 @@ class Sessions:
         if not token:
             return None
         s = self.items.get(token_key(token))
-        if s and s["expires"] > time.time() and hmac.compare_digest(s["pp"], self.mark()):
+        if s and s["expires"] > time.time() and self.mark_ok(s["pp"]):
             return s
         return None
 

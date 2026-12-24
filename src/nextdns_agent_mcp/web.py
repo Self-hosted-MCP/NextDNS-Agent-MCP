@@ -8,7 +8,6 @@ token and must come from this server's own pages.
 from __future__ import annotations
 
 import asyncio
-import hashlib
 import hmac
 import json
 import re
@@ -22,6 +21,7 @@ from starlette.responses import HTMLResponse, RedirectResponse, Response
 from . import pages
 from .api import Client, NextDNSError
 from .auth import PassphraseOAuth, Sessions, passphrase_ok
+from .store import mark_ok, passphrase_mark
 
 COOKIE = "nextdns_settings"
 
@@ -45,10 +45,9 @@ def add_routes(server, provider: PassphraseOAuth, core) -> Sessions:
     cookie = ("__Host-" + COOKIE) if secure else COOKIE
 
     def mark() -> str:
-        env = core.env_settings()
-        return hashlib.sha256((env.get("LOGIN_HASH") or env.get("LOGIN_PASSPHRASE") or "").encode()).hexdigest()[:16]
+        return passphrase_mark(core.env_settings())
 
-    sessions = Sessions(core.STATE_DIR / "sessions.json", mark)
+    sessions = Sessions(core.STATE_DIR / "sessions.json", mark, lambda stored: mark_ok(stored, core.env_settings()))
     if secure:   # browsers then always use HTTPS for these pages
         pages.HEADERS["Strict-Transport-Security"] = "max-age=31536000"
 

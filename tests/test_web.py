@@ -1,6 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """The web version: AI app logins, the settings page, and what each connected app may do."""
 import asyncio
+import hashlib
+import json
 import re
 
 import pytest
@@ -12,6 +14,7 @@ from starlette.testclient import TestClient
 
 from conftest import KEY
 from nextdns_agent_mcp import server
+from nextdns_agent_mcp.store import check_passphrase, hash_passphrase
 
 PASS = "short1"   # six characters are enough
 ORIGIN = {"origin": "http://localhost"}
@@ -310,3 +313,49 @@ def test_update_switch_on_the_page(web, fake, monkeypatch):
     assert "Update check on" in r.text and "Version v0.7.0 is out" in r.text
     r = save(client, csrf, kind="update")
     assert "Update check off" in r.text and "Version v0.7.0 is out" not in r.text
+
+
+# ---------------------------------------------------------------- remembered sign-ins and the passphrase
+
+def remembered(client) -> dict:
+    """Signs in with "remember", and returns the one saved sign-in."""
+    r = client.post("/settings/login", data={"passphrase": PASS, "remember": "yes"}, headers=ORIGIN, follow_redirects=False)
+    assert r.status_code == 303
+    (entry,) = json.loads((server.STATE_DIR / "sessions.json").read_text()).values()
+    return entry
+
+
+def restarted(client) -> TestClient:
+    """The same browser after a restart of the server."""
+    again = TestClient(server.build_server(True).streamable_http_app(), base_url="http://localhost")
+    again.cookies = client.cookies
+    return again
+
+
+def test_a_remembered_sign_in_keeps_only_a_slow_hash(web, monkeypatch):
+    client, _ = web
+    pp = remembered(client)["pp"]
+    assert pp.startswith("pbkdf2:600000:") and check_passphrase(PASS, pp)
+    assert "Open settings" not in restarted(client).get("/settings").text
+    monkeypatch.setenv("LOGIN_PASSPHRASE", "another one")
+    assert "Open settings" in client.get("/settings").text
+
+
+def test_with_login_hash_older_sign_ins_keep_working(web, monkeypatch):
+    client, _ = web
+    stored = hash_passphrase(PASS)
+    monkeypatch.setenv("LOGIN_HASH", stored)
+    assert remembered(client)["pp"] == hashlib.sha256(stored.encode()).hexdigest()[:16]   # the same as before
+    assert "Open settings" not in restarted(client).get("/settings").text
+
+
+def test_sign_ins_that_no_longer_work_leave_the_file(web):
+    client, _ = web
+    remembered(client)
+    path = server.STATE_DIR / "sessions.json"
+    saved = json.loads(path.read_text())
+    for entry in saved.values():
+        entry["pp"] = "0123456789abcdef"
+    path.write_text(json.dumps(saved))
+    assert "Open settings" in restarted(client).get("/settings").text
+    assert json.loads(path.read_text()) == {}

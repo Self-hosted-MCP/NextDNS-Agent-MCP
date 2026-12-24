@@ -1,9 +1,10 @@
 # Changelog
 
-## Unreleased
+## 0.8.6 (2026-12-24)
 
 - Security: the sign-ins you asked to remember on the settings page are stored in a safer way.
 - After this update, sign in to the settings page once more if your passphrase is set as `LOGIN_PASSPHRASE`. With `LOGIN_HASH` (from `set-passphrase`) you stay signed in. Connected AI apps stay connected, and your passphrase stays the same.
+- Newer versions of the libraries for encryption, web requests and tracing (cryptography 51.0.1, httpx 0.29.0, opentelemetry-api 1.45.2). The last one fixes a known problem.
 
 ## 0.8.5 (2026-10-23)
 
